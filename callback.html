@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Casper — код доступу</title>
+<style>
+body{font:18px/1.5 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem;color:#222}
+#code{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:.6rem;word-break:break-all}
+button{font-size:18px;padding:.6rem 1.2rem;margin-top:.8rem}
+.err{color:#b00}
+</style></head>
+<body>
+<h1>Каспер: код доступу</h1>
+<div id="ok" hidden>
+<p>Скопіюйте цей код і надішліть його Касперу в Telegram одним повідомленням.</p>
+<textarea id="code" rows="4" readonly></textarea>
+<button id="copy">Скопіювати</button> <span id="done" hidden>Скопійовано</span>
+<p>Код діє кілька хвилин і працює лише разом із ключем, що є тільки в Каспера.</p>
+</div>
+<p id="bad" class="err" hidden></p>
+<script>
+const q = new URLSearchParams(location.search);
+const code = q.get('code'), state = q.get('state') || '';
+if (code) {
+  document.getElementById('ok').hidden = false;
+  document.getElementById('code').value = state ? state + ' ' + code : code;
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('copy').onclick = async () => {
+    const t = document.getElementById('code');
+    try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+    document.getElementById('done').hidden = false;
+  };
+} else {
+  const b = document.getElementById('bad');
+  b.hidden = false;
+  b.textContent = 'Google не дав коду' + (q.get('error') ? ': ' + q.get('error') : '') + '. Напишіть Касперу, що сталося.';
+}
+</script>
+</body></html>
